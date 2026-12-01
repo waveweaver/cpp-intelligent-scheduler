@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.compiler }}
+      - name: Build
+        run: cmake --build build
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Smoke run (synthetic traces, short)
+        run: |
+          ./build/sched_train --iters 2 --pop 8 --episodes 1 --tti 1000 --out model.txt --log train_log.csv
+          ./build/sched_eval --model model.txt --loads 2 --seeds 1 --tti 2000 --out eval.csv
+          ./build/sched_bench --benchmark_min_time=0.05s
