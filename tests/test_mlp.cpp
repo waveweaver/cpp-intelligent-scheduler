@@ -83,3 +83,25 @@ TEST(Mlp, RejectsWrongParameterCount) {
     Mlp m(3, 4);
     EXPECT_THROW(m.set_params(std::vector<float>(5)), std::invalid_argument);
 }
+
+TEST(Learned, FusedEvaluationMatchesPlainForwardPass) {
+    auto m = random_mlp(kLearnedFeatures, 16, 21);
+    Grid g;
+    std::vector<std::vector<uint8_t>> cqi;
+    std::vector<UeView> views;
+    std::mt19937_64 rng(2);
+    std::uniform_int_distribution<int> c(1, 15);
+    for (int i = 0; i < 6; ++i) {
+        std::vector<uint8_t> row(static_cast<std::size_t>(g.n_rbg()));
+        for (auto& v : row) v = static_cast<uint8_t>(c(rng));
+        cqi.push_back(std::move(row));
+    }
+    for (int i = 0; i < 6; ++i)
+        views.push_back({static_cast<TrafficClass>(i % 3), cqi[static_cast<std::size_t>(i)],
+                         500.0 * (i + 1), 2000 * (i + 1), i, i % 3 == 2 ? 5 : 0});
+    std::vector<int32_t> a(static_cast<std::size_t>(g.n_rbg())), b(a.size());
+    LearnedScheduler plain(m, InferenceMode::Fp32), fused(m, InferenceMode::Fp32Fused);
+    plain.schedule({0, &g, views}, a);
+    fused.schedule({0, &g, views}, b);
+    EXPECT_EQ(a, b);
+}

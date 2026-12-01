@@ -38,7 +38,7 @@ struct Cell {
 };
 
 Mlp bench_model() {
-    std::ifstream f("model.txt");
+    std::ifstream f("results/model.txt");
     if (f) return Mlp::load(f);
     Mlp m(kLearnedFeatures, 16);  // random weights: same cost as a trained model
     std::mt19937_64 rng(1);
@@ -63,10 +63,13 @@ void BM_RR(benchmark::State& s) { run(s, make_scheduler("RR")); }
 void BM_PF(benchmark::State& s) { run(s, make_scheduler("PF")); }
 void BM_MLWDF(benchmark::State& s) { run(s, make_scheduler("M-LWDF")); }
 void BM_LearnedFp32(benchmark::State& s) {
-    run(s, std::make_unique<LearnedScheduler>(bench_model(), false));
+    run(s, std::make_unique<LearnedScheduler>(bench_model(), InferenceMode::Fp32));
+}
+void BM_LearnedFp32Fused(benchmark::State& s) {
+    run(s, std::make_unique<LearnedScheduler>(bench_model(), InferenceMode::Fp32Fused));
 }
 void BM_LearnedInt8(benchmark::State& s) {
-    run(s, std::make_unique<LearnedScheduler>(bench_model(), true));
+    run(s, std::make_unique<LearnedScheduler>(bench_model(), InferenceMode::Int8));
 }
 
 }  // namespace
@@ -75,5 +78,6 @@ BENCHMARK(BM_RR)->Arg(8)->Arg(32)->Arg(128);
 BENCHMARK(BM_PF)->Arg(8)->Arg(32)->Arg(128);
 BENCHMARK(BM_MLWDF)->Arg(8)->Arg(32)->Arg(128);
 BENCHMARK(BM_LearnedFp32)->Arg(8)->Arg(32)->Arg(128);
+BENCHMARK(BM_LearnedFp32Fused)->Arg(8)->Arg(32)->Arg(128);
 BENCHMARK(BM_LearnedInt8)->Arg(8)->Arg(32)->Arg(128);
 BENCHMARK_MAIN();

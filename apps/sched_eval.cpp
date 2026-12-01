@@ -54,9 +54,10 @@ int main(int argc, char** argv) try {
             const auto cfg = make_scenario(traces.test, {load}, tti, 900'000 + s);
             std::vector<std::unique_ptr<Scheduler>> scheds;
             for (const char* n : {"RR", "MaxCI", "PF", "M-LWDF"}) scheds.push_back(make_scheduler(n));
-            if (model.n_params()) {
-                scheds.push_back(std::make_unique<LearnedScheduler>(model, false));
-                scheds.push_back(std::make_unique<LearnedScheduler>(model, true));
+            if (model.n_in() > 0) {
+                scheds.push_back(std::make_unique<LearnedScheduler>(model, InferenceMode::Fp32));
+                scheds.push_back(std::make_unique<LearnedScheduler>(model, InferenceMode::Fp32Fused));
+                scheds.push_back(std::make_unique<LearnedScheduler>(model, InferenceMode::Int8));
             }
             for (auto& sc : scheds) {
                 const SimResult r = simulate(cfg, *sc);

@@ -34,7 +34,9 @@ Mlp::Mlp(int n_in, int n_hidden)
       qx_(static_cast<std::size_t>(n_in)),
       qh_(static_cast<std::size_t>(n_hidden)) {}
 
-std::size_t Mlp::n_params() const { return w1_.size() + b1_.size() + w2_.size() + 1; }
+std::size_t Mlp::n_params() const {
+    return n_in_ == 0 ? 0 : w1_.size() + b1_.size() + w2_.size() + 1;
+}
 
 std::vector<float> Mlp::params() const {
     std::vector<float> p;

@@ -92,7 +92,7 @@ int main(int argc, char** argv) try {
                 for (int c = w; c < a.pop; c += threads) {
                     Mlp m(kLearnedFeatures, a.hidden);
                     m.set_params(cand[static_cast<std::size_t>(c)]);
-                    LearnedScheduler s(m, false);
+                    LearnedScheduler s(m, InferenceMode::Fp32Fused);
                     double sum = 0;
                     for (const auto& cfg : eps) sum += objective(simulate(cfg, s));
                     score[static_cast<std::size_t>(c)] = sum / static_cast<double>(eps.size());

@@ -31,6 +31,12 @@ public:
     // accumulate in int32, the hidden activations are re-quantized, layer 2 likewise.
     [[nodiscard]] float forward_int8(std::span<const float> x) const;
 
+    // Read-only weight access for fused evaluation (see LearnedScheduler).
+    [[nodiscard]] float w1(int j, int i) const { return w1_[static_cast<std::size_t>(j * n_in_ + i)]; }
+    [[nodiscard]] float b1(int j) const { return b1_[static_cast<std::size_t>(j)]; }
+    [[nodiscard]] float w2(int j) const { return w2_[static_cast<std::size_t>(j)]; }
+    [[nodiscard]] float b2() const { return b2_; }
+
     [[nodiscard]] std::size_t float_bytes() const;
     [[nodiscard]] std::size_t int8_bytes() const;
 
