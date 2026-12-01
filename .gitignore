@@ -1,0 +1,5 @@
+build*/
+.cache/
+data/
+__pycache__/
+.venv/
