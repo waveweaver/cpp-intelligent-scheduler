@@ -12,6 +12,7 @@ Channel::Channel(CqiTrace trace, int n_rbg, double sigma_db, double rho, uint64_
       rng_(seed),
       fading_db_(static_cast<std::size_t>(n_rbg)),
       cqi_(static_cast<std::size_t>(n_rbg)) {
+    trace_.validate();
     for (auto& f : fading_db_) f = sigma_db_ * normal_(rng_);
     step(0);
 }

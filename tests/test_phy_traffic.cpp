@@ -38,6 +38,11 @@ TEST(Phy, ChannelWithoutFadingFollowsTrace) {
     for (auto c : ch.cqi()) EXPECT_EQ(c, 9);
 }
 
+TEST(Phy, ChannelRejectsEmptyTrace) {
+    EXPECT_THROW(Channel(CqiTrace{{}, 250}, 17, 0.0, 0.0, 1), std::invalid_argument);
+    EXPECT_THROW(Channel(CqiTrace{{5.0f}, 0}, 17, 0.0, 0.0, 1), std::invalid_argument);
+}
+
 TEST(Traffic, CbrDeliversExactRateOverOneSecond) {
     Source s({TrafficClass::eMBB, 4.0, 0.0, 1500, 0}, 1);
     std::deque<Packet> q;

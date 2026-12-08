@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <random>
 #include <span>
+#include <stdexcept>
 #include <vector>
 
 namespace sched {
@@ -39,6 +40,12 @@ struct Grid {
 struct CqiTrace {
     std::vector<float> cqi;
     int period_tti = 250;
+    // An empty trace or a non-positive period would make at() divide by zero, so a Channel
+    // rejects both when it is built.
+    void validate() const {
+        if (cqi.empty()) throw std::invalid_argument("CqiTrace: trace has no samples");
+        if (period_tti <= 0) throw std::invalid_argument("CqiTrace: period_tti must be positive");
+    }
     [[nodiscard]] double at(int64_t tti) const {
         auto i = static_cast<std::size_t>(tti / period_tti) % cqi.size();
         return cqi[i];
